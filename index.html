@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Management · Exam Practice</title>
+<style>
+  :root{
+    --ink:#10221f;
+    --paper:#f3efe4;
+    --paper-2:#ece6d6;
+    --line:#c9c0aa;
+    --accent:#0a6b5a;        /* teal — "verified" */
+    --accent-soft:#0a6b5a1a;
+    --amber:#b5760a;         /* exam-year tag */
+    --amber-soft:#b5760a1a;
+    --red:#a32f2a;           /* wrong */
+    --green:#15694f;         /* right */
+    --muted:#5d5848;
+    --mono:"SFMono-Regular",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(var(--line) 0.5px,transparent 0.5px);
+    background-size:22px 22px;
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  /* ---------- header ---------- */
+  header{
+    border-bottom:2px solid var(--ink);
+    padding:34px 20px 26px;max-width:920px;margin:0 auto;
+  }
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--accent);margin:0 0 12px;
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  }
+  .eyebrow .code{background:var(--ink);color:var(--paper);padding:2px 7px;border-radius:2px;letter-spacing:.1em}
+  h1{
+    font-family:var(--serif);font-weight:600;font-size:clamp(32px,6vw,52px);
+    line-height:1.02;margin:0 0 14px;letter-spacing:-.01em;
+  }
+  h1 .em{font-style:italic;color:var(--accent)}
+  .lede{font-size:16px;color:var(--muted);max-width:60ch;margin:0}
+  .meta{
+    margin-top:22px;display:flex;gap:26px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12.5px;color:var(--muted);
+  }
+  .meta b{color:var(--ink);font-weight:600}
+
+  /* ---------- controls ---------- */
+  .toolbar{
+    position:sticky;top:0;z-index:20;background:var(--paper);
+    border-bottom:1px solid var(--line);
+    padding:11px 20px;
+  }
+  .toolbar-inner{max-width:920px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    font-family:var(--mono);font-size:12px;letter-spacing:.03em;
+    padding:5px 11px;border:1px solid var(--line);background:transparent;
+    color:var(--muted);border-radius:20px;cursor:pointer;transition:.15s;
+  }
+  .chip:hover{border-color:var(--ink);color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .spacer{flex:1 1 auto}
+  .chaprow{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+  .chaplabel{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px;align-self:center}
+  .chip.ch{font-size:11.5px;padding:4px 9px}
+  .stat{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .stat b{color:var(--accent)}
+  .ghost-btn{
+    font-family:var(--mono);font-size:12px;padding:5px 11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:4px;transition:.15s;
+  }
+  .ghost-btn:hover{border-color:var(--ink);color:var(--ink)}
+
+  /* ---------- main ---------- */
+  main{max-width:920px;margin:0 auto;padding:8px 20px 90px}
+
+  .group-head{
+    margin:38px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--line);
+    display:flex;align-items:baseline;gap:12px;
+  }
+  .group-head h2{
+    font-family:var(--serif);font-size:23px;font-weight:600;margin:0;letter-spacing:-.01em;
+  }
+  .group-head .count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+  .q{
+    background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--line);
+    border-radius:6px;padding:20px 22px;margin:16px 0;transition:border-color .2s;
+  }
+  .q.answered-right{border-left-color:var(--green)}
+  .q.answered-wrong{border-left-color:var(--red)}
+
+  .q-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}
+  .q-num{
+    font-family:var(--mono);font-size:12px;color:var(--paper);background:var(--ink);
+    padding:3px 8px;border-radius:3px;flex:none;margin-top:2px;letter-spacing:.04em;
+  }
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .tag{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+    padding:2px 7px;border-radius:3px;border:1px solid;
+  }
+  .tag.exam{color:var(--amber);border-color:#b5760a55;background:var(--amber-soft)}
+  .tag.practice{color:var(--accent);border-color:#0a6b5a55;background:var(--accent-soft)}
+  .tag.multi{color:var(--ink);border-color:var(--line);background:#0001}
+
+  .q-text{font-size:16.5px;font-weight:500;margin:4px 0 14px;line-height:1.45}
+  .q-text code{font-family:var(--mono);font-size:.9em;background:#0001;padding:1px 5px;border-radius:3px}
+  .hint{font-size:12.5px;color:var(--muted);font-style:italic;margin:-8px 0 14px}
+
+  ul.opts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  li.opt{
+    display:flex;gap:11px;align-items:flex-start;
+    padding:10px 13px;border:1px solid var(--line);border-radius:5px;
+    background:var(--paper);cursor:pointer;transition:.13s;font-size:15px;
+  }
+  li.opt:hover{border-color:var(--accent);background:#fff}
+  li.opt .key{
+    font-family:var(--mono);font-size:12px;font-weight:600;color:var(--muted);
+    border:1px solid var(--line);border-radius:3px;width:21px;height:21px;
+    display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px;transition:.13s;
+  }
+  li.opt .txt{flex:1}
+  li.opt.sel .key{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .revealed li.opt{cursor:default}
+  .revealed li.opt.correct{border-color:var(--green);background:#15694f12}
+  .revealed li.opt.correct .key{background:var(--green);color:#fff;border-color:var(--green)}
+  .revealed li.opt.wrongpick{border-color:var(--red);background:#a32f2a10}
+  .revealed li.opt.wrongpick .key{background:var(--red);color:#fff;border-color:var(--red)}
+  .mark{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:700;align-self:center}
+  .mark.ok{color:var(--green)}
+  .mark.no{color:var(--red)}
+
+  .q-actions{margin-top:13px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .btn{
+    font-family:var(--mono);font-size:12.5px;padding:7px 15px;border-radius:5px;cursor:pointer;
+    border:1px solid var(--ink);background:var(--ink);color:var(--paper);transition:.15s;
+  }
+  .btn:hover{background:transparent;color:var(--ink)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .btn.sec{background:transparent;color:var(--muted);border-color:var(--line)}
+  .btn.sec:hover{border-color:var(--ink);color:var(--ink)}
+
+  .explain{
+    margin-top:14px;padding:13px 15px;border-radius:5px;
+    background:var(--accent-soft);border:1px solid #0a6b5a33;
+    font-size:14px;line-height:1.55;color:var(--ink);
+    display:none;
+  }
+  .explain.show{display:block}
+  .explain b{color:var(--accent)}
+  .explain .src{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;margin-top:7px}
+
+  footer{
+    max-width:920px;margin:0 auto;padding:30px 20px 60px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.7;
+  }
+  footer a{color:var(--accent)}
+  .none{padding:50px 0;text-align:center;color:var(--muted);font-family:var(--mono);font-size:13px;display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow"><span class="code">B-KUL-T3OIM2</span> KU Leuven · Group T · Prof. Rodriguez-Guerrero</p>
+  <h1>Information&nbsp;Management<br><span class="em">exam practice</span></h1>
+  <p class="lede">Every recalled past-exam question (2022–2026), plus practice questions covering the essence of every chapter — all grounded in the full course notes. Filter by chapter, answer, reveal, and read the why.</p>
+  <div class="meta">
+    <span><b>Format</b> · 20 MCQ · 3h</span>
+    <span><b>Scoring</b> · 1 ans → +1 / −0.33 · multi → partial</span>
+    <span><b>Sources</b> · recalled exams + ALLNOTES</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="filters" id="filters">
+      <button class="chip" data-filter="all" aria-pressed="true">All</button>
+      <button class="chip" data-filter="exam" aria-pressed="false">Past exam</button>
+      <button class="chip" data-filter="practice" aria-pressed="false">Practice</button>
+    </div>
+    <span class="spacer"></span>
+    <span class="stat" id="score">Score <b id="score-num">0</b> / <span id="score-den">0</span></span>
+    <button class="ghost-btn" id="reveal-all">Reveal all</button>
+    <button class="ghost-btn" id="reset">Reset</button>
+  </div>
+  <div class="toolbar-inner chaprow">
+    <span class="chaplabel">Chapter</span>
+    <div class="filters" id="chapters">
+      <button class="chip ch" data-chap="all" aria-pressed="true">All</button>
+      <button class="chip ch" data-chap="L1" aria-pressed="false">L1 · Computers</button>
+      <button class="chip ch" data-chap="L2" aria-pressed="false">L2 · Data &amp; IIoT</button>
+      <button class="chip ch" data-chap="L3" aria-pressed="false">L3 · Storage</button>
+      <button class="chip ch" data-chap="L4" aria-pressed="false">L4 · Cloud</button>
+      <button class="chip ch" data-chap="SEC" aria-pressed="false">Security</button>
+      <button class="chip ch" data-chap="LAW" aria-pressed="false">IP &amp; Law</button>
+    </div>
+  </div>
+</div>
+
+<main id="main"></main>
+<div class="none" id="none">No questions match this filter.</div>
+
+<footer>
+  <div>Built from recalled student exam recollections (2022–2025) and the 2026 course notes (ALLNOTES.pdf).</div>
+  <div>Answers reflect the lecture material; where past cohorts disagreed, the explanation flags it. Treat as study aid, not gospel. · <a href="#" onclick="window.scrollTo({top:0});return false">Back to top ↑</a></div>
+</footer>
+
+<script>
+/* ============================================================
+   DATA
+   answer: array of correct indices (0-based). length>1 => multi-select.
+   src: where in the course it comes from. tag: 'exam' or 'practice'.
+   ============================================================ */
+const QUESTIONS = [
+
+/* ============================================================
+   PAST EXAMS (recalled by students)
+   ============================================================ */
+
+/* ---------- JUNE 2026 — newest recalled exam ---------- */
+{group:"June 2026 · recalled exam", tag:"exam", chap:"SEC", multi:true,
+ q:"Remote access with signatures — which mechanisms genuinely provide authenticity / a verifiable signature? (select all)",
+ opts:[
+  "An X.509-style public-key certificate (binds an identity to a public key)",
+  "An RSA key pair used to sign (private key signs, public key verifies)",
+  "A digital signature",
+  "A bare SHA hash of the message with no key"],
+ answer:[0,1,2],
+ ex:"Authenticity/signing needs <b>asymmetric keys</b>: a <b>certificate</b> vouches for a public key, an <b>RSA</b> key pair signs/verifies, and a <b>digital signature</b> is the result. A plain <b>SHA hash</b> has no key, so anyone can recompute it — it proves integrity, not identity.",
+ src:"Notes · Security — signatures, certificates, asymmetric keys"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L3", multi:true,
+ q:"OLTP vs OLAP — which statements are correct? (select all)",
+ opts:[
+  "OLTP handles many short real-time transactions (inserts/updates/deletes) for day-to-day operations",
+  "OLAP supports complex, multi-dimensional analysis for business intelligence and forecasting",
+  "OLAP is meant for high-volume individual sales transactions",
+  "OLTP is built for multi-dimensional analytical queries"],
+ answer:[0,1],
+ ex:"<b>OLTP</b> = online <i>transaction</i> processing: lots of small real-time operations (retail, banking). <b>OLAP</b> = online <i>analytical</i> processing: multi-dimensional analysis, mining and BI for decisions. Options C and D swap the two.",
+ src:"Notes · Lesson 3 — OLTP & OLAP"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L1", multi:true,
+ q:"Which characteristics describe an embedded controller? (select all)",
+ opts:[
+  "Physically small and close to the hardware",
+  "Often monotasking (one dedicated task at a time)",
+  "Optimised for a dedicated real-time function",
+  "A full desktop multitasking OS running many unrelated apps"],
+ answer:[0,1,2],
+ ex:"Embedded controllers sit <b>close to the hardware</b>, are <b>small</b>, frequently <b>monotasking</b>, and do a <b>dedicated</b> job with predictable timing. Full general-purpose multitasking is the workstation/server end of the spectrum, not embedded.",
+ src:"Notes · Lesson 1 — computer types & multitasking"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L1",
+ q:"A sensor and a receiver share no clock, yet the receiver reads the signal whenever the sensor sends it. Which is this, and why?",
+ opts:[
+  "Synchronous — because they exchange data continuously",
+  "Asynchronous — because there is no shared/synchronised clock; framing marks the data",
+  "Synchronous — because a hidden clock is always implied",
+  "Asynchronous — because parallel wiring is used"],
+ answer:[1],
+ ex:"No shared clock ⇒ <b>asynchronous</b>. The receiver re-synchronises per frame (start/stop bits) instead of locking to a common clock signal. The 'why' is the absence of a synchronised clock, not the wiring.",
+ src:"Notes · Lesson 1 — synchronous vs asynchronous"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L4",
+ q:"A client wants to deploy a web app and only write application code — no servers, OS, or database administration. Which model?",
+ opts:["SaaS","PaaS","IaaS","DaaS"],
+ answer:[1],
+ ex:"<b>PaaS</b> gives a ready platform (e.g. Google App Engine, Heroku, Elastic Beanstalk) so you ship code while the provider runs the OS, servers and scaling. IaaS still hands you the OS/VM to manage; SaaS is finished software; DaaS delivers data.",
+ src:"Notes · Lesson 4 — cloud service models"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L2",
+ q:"An operator learns that when a bearing's vibration crosses a threshold it has degraded badly, and schedules maintenance. The learned threshold–degradation relationship is an example of:",
+ opts:["Information","Knowledge","Data","Wisdom"],
+ answer:[1],
+ ex:"A learned, applicable relationship — <i>how</i> to act on the reading — is <b>knowledge</b> on the DIKW ladder. The raw vibration number is data; with units/context it's information; knowing when/why to apply it more broadly edges toward wisdom.",
+ src:"Notes · DIKW; predictive-maintenance example"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"SEC",
+ q:"Two sets of symbols: Set A is more predictable, Set B is less predictable. Which statement is correct?",
+ opts:[
+  "Set A has higher entropy than Set B",
+  "Set A is harder to compress than Set B",
+  "Set B has higher entropy than Set A",
+  "Entropy is identical because both are symbol sets"],
+ answer:[2],
+ ex:"Entropy measures unpredictability, so the <b>less predictable Set B has higher entropy</b>. The more predictable Set A is more redundant and therefore <i>more</i> compressible.",
+ src:"Notes · Entropy / information theory"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"SEC",
+ q:"What is the best way to detect that transmitted data was corrupted in transit?",
+ opts:[
+  "Add redundancy/check bits (e.g. parity, CRC) so errors can be detected",
+  "Encrypt the data with a one-time pad",
+  "Compress the data before sending",
+  "Increase the clock speed of the link"],
+ answer:[0],
+ ex:"Error detection adds <b>redundancy/check bits</b> (parity, checksums, CRC) so the receiver can tell whether bits changed. Encryption and compression serve different goals and don't, by themselves, detect corruption.",
+ src:"Notes · Error detection & redundancy"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L3",
+ q:"A client wants to organise mixed voice recordings, images, measurements and analyses for future querying. Which approach fits best?",
+ opts:[
+  "Plain folders on a drive",
+  "A single Excel spreadsheet",
+  "A structured data store / database appropriate to each data type (so it stays queryable)",
+  "Only static graphs"],
+ answer:[2],
+ ex:"Heterogeneous, growing data that must stay searchable needs a proper <b>structured store / database</b> (the right model per type), not loose folders, one spreadsheet, or static charts which don't scale or query well.",
+ src:"Notes · Lesson 3 — data storage & multimodal data"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L3",
+ q:"An organisation wants to dump raw data now, unsure how it will be used later. Which storage suits this?",
+ opts:["Data warehouse","Data lake","OLAP cube","Relational table with strict schema"],
+ answer:[1],
+ ex:"A <b>data lake</b> stores vast <b>raw</b> data cheaply with schema applied only on read — ideal when future use is unknown. A warehouse needs structure up front (schema-on-write).",
+ src:"Notes · Lesson 3 — data lake vs warehouse"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L1",
+ q:"Flash vs RAM — which statement is correct?",
+ opts:[
+  "Flash is non-volatile (keeps data without power); RAM is volatile (loses data without power)",
+  "Flash is volatile; RAM is non-volatile",
+  "Both are volatile",
+  "Both keep data forever without power"],
+ answer:[0],
+ ex:"<b>Flash</b> is secondary memory — <b>persistent / non-volatile</b>. <b>RAM</b> is primary working memory — <b>volatile</b>, cleared when power is lost. RAM is faster; flash retains data.",
+ src:"Notes · Lesson 1 — memory hierarchy"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L1",
+ q:"A client wants quick data analysis and rapid code-writing. Which trade-off statement fits an interpreted language like Python vs a compiled one like C?",
+ opts:[
+  "Compiled code (C) runs faster with deterministic timing; interpreted code (Python) is slower but enables rapid development",
+  "Interpreted code is always faster than compiled code",
+  "Both are compiled to machine code ahead of time",
+  "Compiled code is best for rapid prototyping, interpreted for raw speed"],
+ answer:[0],
+ ex:"<b>Compiled</b> (C/C++) → high performance, deterministic timing, more control. <b>Interpreted</b> (Python) → high abstraction and rapid development, but slower for compute-heavy work. For quick analysis/prototyping you trade speed for development time.",
+ src:"Notes · Lesson 1 — execution models"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"LAW",
+ q:"A company holds only research rights to an idea from a researcher. Regarding commercial sale of a product based on it:",
+ opts:[
+  "Research rights alone let them manufacture and sell commercially",
+  "Research rights are limited; they must obtain the full/commercial rights (permission) from the rights-holder before selling commercially",
+  "Intellectual property never restricts commercial use",
+  "Only the GUI would be protected"],
+ answer:[1],
+ ex:"Holding <b>research-only rights</b> does not grant commercial exploitation. To make and sell a product they need the relevant <b>commercial rights / a licence</b> from the IP holder.",
+ src:"Notes · Lesson 2 — intellectual property rights"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"SEC",
+ q:"Shifting every letter by a fixed number of positions in the alphabet is which kind of cipher?",
+ opts:["Substitution cipher","Transposition cipher","Hash function","One-time pad"],
+ answer:[0],
+ ex:"Each letter is replaced by another at a fixed offset — a <b>substitution</b> cipher (the Caesar cipher). Transposition would reorder letters without changing them.",
+ src:"Notes · Cryptography — classical ciphers"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L4",
+ q:"What is the role of a communication protocol?",
+ opts:[
+  "It defines the rules (format, timing, sequence, error handling) that let systems exchange data meaningfully",
+  "It encrypts every message by default",
+  "It is a physical cable standard only",
+  "It stores data long-term"],
+ answer:[0],
+ ex:"A <b>protocol</b> specifies the agreed rules — message format, order, timing, error handling — so devices can interoperate. Without protocols, digital communication can't be reliably interpreted.",
+ src:"Notes · Lesson 4 — protocols"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L1",
+ q:"Tasks currently run sequentially. Someone wants to add a graphic screen, but an intern argues for keeping single-task execution. Which is a valid concern?",
+ opts:[
+  "Adding a graphic screen / extra tasks can introduce delay and hurt timing predictability of the real-time tasks",
+  "A graphic screen makes all tasks run faster automatically",
+  "Single-tasking always handles graphics better than any other approach",
+  "Graphics have no effect on task scheduling"],
+ answer:[0],
+ ex:"Mixing in a graphic/UI task on a system tuned for deterministic single-task execution can <b>add latency and reduce timing predictability</b> — the core trade-off between flexibility (multitasking) and predictability (monotasking) in embedded systems.",
+ src:"Notes · Lesson 1 — monotasking vs multitasking"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L4",
+ q:"Why might two virtual machines be preferred over two containers?",
+ opts:[
+  "VMs each run their own full OS, giving stronger isolation and the ability to run different operating systems",
+  "VMs are always lighter-weight than containers",
+  "Containers cannot isolate applications at all",
+  "VMs share one OS kernel, containers each have their own"],
+ answer:[0],
+ ex:"Each <b>VM</b> carries its own full OS via the hypervisor → <b>stronger isolation</b> and mixed-OS support, at higher overhead. <b>Containers</b> share the host OS kernel → lightweight but weaker isolation. The statement in D is backwards.",
+ src:"Notes · Lesson 4 — virtualization vs containers"},
+
+{group:"June 2026 · recalled exam", tag:"exam", chap:"L4",
+ q:"For a high-performance enterprise virtualization platform installed directly on the server hardware, which hypervisor type applies?",
+ opts:[
+  "Type 1 (bare-metal) — runs directly on hardware, higher performance and isolation",
+  "Type 2 — runs on top of a host OS",
+  "Neither; hypervisors don't touch hardware",
+  "Type 2, because it is best for production"],
+ answer:[0],
+ ex:"A <b>Type 1 (bare-metal)</b> hypervisor (VMware ESXi, Hyper-V, Xen) sits directly on the hardware for maximum performance and isolation — the enterprise/cloud choice. Type 2 (VirtualBox, VMware Workstation) runs atop a host OS and is for dev/test.",
+ src:"Notes · Lesson 4 — hypervisor types"},
+
+/* ---------- JUNE 2025 ---------- */
+{group:"June 2025 · recalled exam", tag:"exam", chap:"SEC",
+ q:"What kind of cipher is a Caesar cipher?",
+ opts:["Transposition","Substitution","Hash"],
+ answer:[1],
+ ex:"A Caesar cipher replaces each letter with another a fixed number of positions down the alphabet — every symbol is <b>substituted</b>. A transposition cipher would instead reorder the existing letters; a hash is one-way and not a cipher at all.",
+ src:"Notes · Cryptography — classical ciphers"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"SEC",
+ q:"A function turns a 12-byte input into a 16-byte output. Which statement is possibly correct?",
+ opts:["Increased efficiency","Increased entropy","Increased reliability","Better against replay attacks"],
+ answer:[1],
+ ex:"Growing the output length adds more possible states, so the representation can carry more <b>entropy</b> (randomness/uncertainty). It does not by itself make anything faster, more reliable, or replay-resistant — replay protection needs timestamps/nonces, not a longer output.",
+ src:"Notes · Entropy & information measure"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"SEC",
+ q:"Which block-cipher mode comes closest to allowing parallel decryption?",
+ opts:["Cipher feedback mode (CFB)","Cipher block chaining (CBC)","Electronic codebook (ECB)","None of the above"],
+ answer:[2],
+ ex:"In <b>ECB</b> each block is encrypted/decrypted independently with no dependency on neighbouring blocks, so blocks can be processed in parallel. CFB and CBC chain each block to the previous ciphertext, forcing (mostly) sequential work. ECB's independence is also its weakness — identical plaintext blocks give identical ciphertext.",
+ src:"Notes · Block cipher modes"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"L3",
+ q:"Which statement best captures the difference between NoSQL and relational databases?",
+ opts:[
+  "Relational databases use a fixed predefined schema with tables and strict relationships; NoSQL uses a flexible schema and is non-relational.",
+  "NoSQL databases always store data in tables with foreign keys, relational ones do not.",
+  "Relational databases cannot scale, NoSQL cannot run queries.",
+  "They are identical except for the query language name."],
+ answer:[0],
+ ex:"Relational (SQL) databases require a <b>fixed schema</b> — predefined tables, columns and relationships — and are optimised for transactions. <b>NoSQL</b> (\"Not Only SQL\") is non-relational with a flexible schema: documents, key-value, column-family or graph stores that don't need a predefined structure.",
+ src:"Notes · SQL vs NoSQL"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"L3",
+ q:"Which statement about data lakes vs data warehouses (and schema-on-read vs schema-on-write) is correct?",
+ opts:[
+  "A data lake stores raw data and applies schema-on-read; a data warehouse stores structured/processed data with schema-on-write.",
+  "A data warehouse stores raw unstructured data with schema-on-read.",
+  "A data lake forces a strict schema before any data can be written.",
+  "Schema-on-write means the structure is decided only when you query the data."],
+ answer:[0],
+ ex:"A <b>data lake</b> holds vast raw data cheaply and structures it only when read (<b>schema-on-read</b>). A <b>data warehouse</b> is a central repository of structured, processed data where the schema is imposed up front, before loading (<b>schema-on-write</b>).",
+ src:"Notes · Data lakes & warehouses"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"L2",
+ q:"Which statement best explains Exploratory Data Analysis (EDA)?",
+ opts:[
+  "It is the initial investigation of data to summarise its main characteristics, spot patterns, anomalies and relationships, often visually.",
+  "It is the final deployment step that pushes a trained model to production.",
+  "It is a cryptographic technique for hashing datasets.",
+  "It is the process of encrypting data before storage."],
+ answer:[0],
+ ex:"<b>EDA</b> is the first look at a dataset: summarising it, checking distributions, finding outliers and inconsistencies, and uncovering relationships — frequently with plots like histograms and scatter plots — before any modelling.",
+ src:"Notes · EDA"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"L3",
+ q:"How is multimodal data typically processed?",
+ opts:[
+  "Each modality (text, image, audio, sensor) is handled with format-appropriate techniques and then combined/fused, often keeping native formats.",
+  "All modalities are forced into a single relational table before anything else.",
+  "Only one modality can be processed at a time; the rest is discarded.",
+  "Multimodal data cannot be processed by computers."],
+ answer:[0],
+ ex:"<b>Multimodal</b> data mixes types — text, images, audio, messages, sensor streams. Each modality is processed with suitable tools and kept in native formats for versatility, then integrated/fused so a system can reason across them.",
+ src:"Notes · Multimodal data types"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"L4",
+ q:"An organisation wants to build an application without managing the OS or underlying infrastructure. Which cloud model fits best?",
+ opts:["IaaS","SaaS","PaaS","DaaS"],
+ answer:[2],
+ ex:"<b>PaaS</b> (Platform-as-a-Service) gives developers a ready platform to build and deploy on without touching the OS or servers (e.g. Google Colab). IaaS still exposes the OS/VMs; SaaS is finished software for end users; DaaS delivers data/desktops, not a build platform.",
+ src:"Notes · Cloud service models"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"L2",
+ q:"Which statement about the difference between knowledge and information is correct?",
+ opts:[
+  "Information is organised data; knowledge adds meaning, understanding and the ability to apply it.",
+  "Knowledge is raw unprocessed data; information is the wisdom on top.",
+  "Information and knowledge are exactly the same thing.",
+  "Knowledge is data without any context."],
+ answer:[0],
+ ex:"On the <b>DIKW</b> ladder: data is raw, information adds context, <b>knowledge</b> adds the understanding of how to use it (meaning), and wisdom adds when/why. The added ingredient that turns information into knowledge is <b>meaning</b>.",
+ src:"Notes · DIKW pyramid (Lesson 1)"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"L1",
+ q:"What is a disadvantage of parallel communication?",
+ opts:[
+  "Slower than serial in all cases",
+  "Higher error rate from issues like crosstalk and the need for more cables/wires",
+  "It has an unusually small error rate",
+  "It never needs synchronisation"],
+ answer:[1],
+ ex:"Parallel links send many bits at once over many wires, which introduces <b>crosstalk and timing/synchronisation problems</b> and needs more conductors. That's why high-speed modern buses often went back to fast serial links.",
+ src:"Notes · Serial vs parallel communication"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"L1",
+ q:"Which statement best describes asynchronous communication?",
+ opts:[
+  "A shared clock signal must stay in sync between sender and receiver",
+  "No shared clock is required to be in sync; framing (e.g. start/stop bits) marks the data instead",
+  "It can only ever transfer one bit total",
+  "It requires parallel wiring by definition"],
+ answer:[1],
+ ex:"<b>Asynchronous</b> communication has <b>no continuously synchronised clock</b> between the two sides; the receiver re-synchronises per frame using start/stop bits. Synchronous communication, by contrast, relies on a shared clock signal that must match.",
+ src:"Notes · Synchronous vs asynchronous"},
+
+{group:"June 2025 · recalled exam", tag:"exam", chap:"SEC", multi:true,
+ q:"\"What is a hash function?\" — select every correct statement.",
+ opts:[
+  "An algorithm that guarantees message authentication on its own",
+  "A method to encrypt messages (reversible with a key)",
+  "A one-way mapping of arbitrary input to a fixed-size output, used to protect integrity",
+  "A function from which you cannot feasibly recover the original input"],
+ answer:[2,3],
+ ex:"A hash function maps arbitrary input to a <b>fixed-size</b> output, is <b>one-way</b>, and is used to protect <b>integrity</b>. It is not encryption (no key, not reversible) and does not by itself provide authentication — that needs a MAC/HMAC, which combines a hash with a secret key.",
+ src:"Notes · Hash functions, MAC/HMAC"},
+
+/* ---------- JUNE 2024 ---------- */
+{group:"June 2024 · recalled exam", tag:"exam", chap:"SEC",
+ q:"Which of these statements about entropy is INCORRECT?",
+ opts:[
+  "It measures non-redundant information",
+  "It is a quantity of information",
+  "It is a measure of randomness",
+  "All of the above (none is incorrect)"],
+ answer:[3],
+ ex:"Entropy legitimately describes non-redundant information, a quantity of information, and a measure of randomness — all three are correct. So the statement that is <i>incorrect</i> is the one claiming one of them is wrong: option D.",
+ src:"Notes · Entropy"},
+
+{group:"June 2024 · recalled exam", tag:"exam", chap:"SEC",
+ q:"A football team wins ½, draws ¼, loses ¼. Across 20 games, how many binary (yes/no) questions are needed to identify the outcomes?",
+ opts:["30","20","20·log₂(3)","20·(log½+log¼+log¼)"],
+ answer:[0],
+ ex:"Entropy per game = −(½·log₂½ + ¼·log₂¼ + ¼·log₂¼) = ½·1 + ¼·2 + ¼·2 = 3/2 bits. Over 20 games: 3/2 × 20 = <b>30</b>. \"Binary questions\" signals base-2 (bits), so use log₂.",
+ src:"Notes · Entropy / information content"},
+
+{group:"June 2024 · recalled exam", tag:"exam", chap:"SEC",
+ q:"What does the C in the CIA triad stand for?",
+ opts:["Code","Confidentiality","Compression","Control"],
+ answer:[1],
+ ex:"The security <b>CIA triad</b> = <b>Confidentiality</b>, Integrity, Availability. Confidentiality keeps data secret from unauthorised parties.",
+ src:"Notes · Security — CIA triad"},
+
+/* ---------- JUNE 2023 / JAN 2023 ---------- */
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"SEC",
+ q:"Which method works well if you want to salt a password?",
+ opts:["SHA-256","One-time pad","Frequency analysis","RSA"],
+ answer:[0],
+ ex:"Salting adds a random string to a password and then <b>hashes</b> it; <b>SHA-256</b> is the hash here. One-time pad and RSA are encryption schemes; frequency analysis is a cryptanalysis (attack) technique — none produce the stored hash.",
+ src:"Notes · Password hashing & salting"},
+
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"SEC",
+ q:"Which of these does NOT help with encryption?",
+ opts:["SHA (a hash function)","One-time pad","Caesar cipher","RSA"],
+ answer:[0],
+ ex:"One-time pad, Caesar cipher and RSA are all encryption methods. A <b>SHA hash</b> is one-way and used for integrity/authentication, not to encrypt-and-decrypt — so it's the odd one out. (Past cohorts noted there is no \"SHA-128\"; the family is SHA-1, SHA-256, etc.)",
+ src:"Notes · Hashing vs encryption"},
+
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"L2",
+ q:"In EDA, what is most appropriate for a univariate analysis of a single variable?",
+ opts:[
+  "A scatter plot of two variables",
+  "Determining the relation between multiple variables",
+  "Looking at the distribution of that single variable (e.g. histogram, boxplot)",
+  "A 3D multivariate projection"],
+ answer:[2],
+ ex:"<b>Univariate</b> = one variable, so you study its <b>distribution</b> with tools like histograms and boxplots. Scatter plots and relationship analysis are bi-/multivariate.",
+ src:"Notes · EDA — univariate analysis"},
+
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"L2", multi:true,
+ q:"In EDA, when you have missing data, which are valid handling strategies? (select all)",
+ opts:[
+  "Encrypt the missing value",
+  "Ignore the affected instance/tuple",
+  "Interpolate the missing data",
+  "Drop the data (also used for outliers)"],
+ answer:[1,2,3],
+ ex:"Standard options for missing data are to <b>ignore the instance</b>, <b>interpolate</b> an estimate, or <b>drop</b> the data (also done for outliers). Encryption is unrelated to cleaning.",
+ src:"Notes · EDA — data cleaning (Lesson 2)"},
+
+{group:"June 2023 / Jan 2023 · recalled exam",  tag:"exam", chap:"LAW",
+ q:"What does a patent protect in the case of software?",
+ opts:[
+  "Any computer program that expresses an original idea",
+  "A computer program only if it has a technical feature/character and is novel and original",
+  "The programming language itself",
+  "The graphical user interface alone"],
+ answer:[1],
+ ex:"Software can be <b>patented only when it has a technical character</b> (a technical solution to a technical problem) and is novel/non-obvious. Plain ideas, languages, and (generally) GUIs are not patentable; copyright is the usual protection for code as expression.",
+ src:"Notes · Intellectual property — patents"},
+
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"L2",
+ q:"Which property can NOT be stored in a ThingWorx Thing Template?",
+ opts:["The Thing's entity name","Base type","A value","Default value"],
+ answer:[0],
+ ex:"A Thing Template defines all Thing characteristics <b>except the entity name</b> of the Thing itself — names belong to the individual Things, not the template that produces them.",
+ src:"Notes · ThingWorx — Thing Template (Lesson 2)"},
+
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"L2", multi:true,
+ q:"In ThingWorx, which two components have no meaning without one another?",
+ opts:["Properties","Events","Subscriptions","Services"],
+ answer:[1,2],
+ ex:"<b>Events</b> and <b>Subscriptions</b> are interdependent: an event fires, and a subscription is what listens and reacts. Without a subscription an event is meaningless, and a subscription needs an event to fire. Properties and Services stand on their own.",
+ src:"Notes · ThingWorx — Events & Subscriptions"},
+
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"LAW",
+ q:"Under GDPR, who must follow the rules — controller, processor, or both?",
+ opts:[
+  "Only the controller",
+  "Only the processor",
+  "Both, and both must follow every single GDPR rule equally",
+  "Both, but the processor only has to meet specific obligations (security, keeping a processing register, …)"],
+ answer:[3],
+ ex:"The <b>controller</b> decides purposes/means and bears ultimate responsibility; the <b>processor</b> acts on the controller's behalf and must meet <b>specific obligations</b> (security, record-keeping). Both are bound by GDPR, but their duties differ.",
+ src:"Notes · GDPR — controller vs processor"},
+
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"SEC", multi:true,
+ q:"Which statements about WEP are correct? (select all)",
+ opts:[
+  "It is an outdated Wi-Fi security protocol",
+  "It is cutting-edge, state-of-the-art technology",
+  "It is based on the RC4 keystream cipher",
+  "It can never be broken"],
+ answer:[0,2],
+ ex:"<b>WEP</b> (Wired Equivalent Privacy) is an <b>outdated</b> Wi-Fi security scheme built on the <b>RC4</b> keystream, with well-known vulnerabilities. It is neither cutting-edge nor unbreakable.",
+ src:"Notes · Wi-Fi security — WEP"},
+
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"SEC",
+ q:"What is a one-time pad?",
+ opts:[
+  "An encryption key shorter than the plaintext, reused many times",
+  "A key longer than the plaintext that is publicly shared",
+  "A hash applied once to the message",
+  "A key the same length as the plaintext, truly random, used only once"],
+ answer:[3],
+ ex:"A <b>one-time pad</b> uses a truly random key <b>as long as the plaintext</b>, never reused — which is what makes it information-theoretically secure (and impractical to key-manage).",
+ src:"Notes · One-time pad"},
+
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"SEC",
+ q:"What is a replay attack?",
+ opts:[
+  "An attacker intercepts a valid message and retransmits it later to impersonate the sender",
+  "An attacker guesses the key by brute force",
+  "An attacker analyses letter frequencies to break a cipher",
+  "An attacker physically destroys the cable"],
+ answer:[0],
+ ex:"In a <b>replay attack</b> the attacker captures a legitimate message and re-sends it to the destination, posing as the original sender. A <b>timestamp/nonce</b> in the message defends against it.",
+ src:"Notes · Replay attacks"},
+
+{group:"June 2023 / Jan 2023 · recalled exam", tag:"exam", chap:"SEC",
+ q:"What is a Message Digest?",
+ opts:[
+  "A process to encrypt a non-confidential message",
+  "An irreversible (one-way) transformation of a message — its fingerprint",
+  "A reversible encryption of a message",
+  "A way to compress files losslessly"],
+ answer:[1],
+ ex:"A <b>message digest</b> is the fixed-length, <b>irreversible</b> hash output of a message — a fingerprint used to check integrity. It is not encryption (you can't get the message back).",
+ src:"Notes · Message digest / hashing"},
+
+/* ============================================================
+   PRACTICE — per chapter, covering the essence of each topic
+   ============================================================ */
+
+/* ---------- LESSON 1: Computers, architecture, programming ---------- */
+{group:"Practice · L1 — Computers & architecture", tag:"practice", chap:"L1", multi:true,
+ q:"By the functional definition, a computer must be able to do which of the following? (select all)",
+ opts:["Accept input","Process data according to a program","Store data/instructions","Produce output"],
+ answer:[0,1,2,3],
+ ex:"A computer <b>accepts input, processes by a program, stores, and produces output</b> — a definition independent of size or technology, applying equally to a motor controller and a workstation.",
+ src:"Notes · L1 — what is a computer"},
+
+{group:"Practice · L1 — Computers & architecture", tag:"practice", chap:"L1",
+ q:"Order these by speed, fastest first.",
+ opts:[
+  "Registers → Cache → RAM → Disk",
+  "Disk → RAM → Cache → Registers",
+  "RAM → Registers → Disk → Cache",
+  "Cache → Disk → RAM → Registers"],
+ answer:[0],
+ ex:"The hierarchy fastest→slowest is <b>Registers → Cache → RAM → Disk</b>. \"Registers think, cache remembers what you just used, RAM holds what you're working on, disk remembers everything.\" Each level trades speed for capacity.",
+ src:"Notes · L1 — memory hierarchy"},
+
+{group:"Practice · L1 — Computers & architecture", tag:"practice", chap:"L1",
+ q:"What is the main purpose of cache memory?",
+ opts:[
+  "To store files permanently",
+  "To sit between processor and RAM and hide RAM's slowness for recently/often-used data",
+  "To replace the hard disk",
+  "To run the operating system kernel"],
+ answer:[1],
+ ex:"<b>Cache</b> is small, very fast memory between the CPU and RAM that holds recently used data so the processor isn't stalled waiting on slower RAM.",
+ src:"Notes · L1 — cache"},
+
+{group:"Practice · L1 — Computers & architecture", tag:"practice", chap:"L1",
+ q:"Which execution model fits Java and C#?",
+ opts:[
+  "Native compiled directly to machine code",
+  "Compiled to bytecode and run by a virtual machine (with JIT)",
+  "Interpreted line-by-line with no compilation",
+  "Executed only in hardware logic gates"],
+ answer:[1],
+ ex:"Java/C# <b>compile to bytecode</b> run by a <b>virtual machine</b>, giving portability, garbage collection and memory safety, with slight overhead often reduced by JIT. C/C++ are native-compiled; Python/JS are interpreted.",
+ src:"Notes · L1 — execution models"},
+
+{group:"Practice · L1 — Computers & architecture", tag:"practice", chap:"L1",
+ q:"What does an operating system primarily provide in a multitasking system?",
+ opts:[
+  "Faster transistors",
+  "Controlled sharing of CPU, memory and devices among multiple programs",
+  "A way to compile source code",
+  "Permanent storage of all data"],
+ answer:[1],
+ ex:"The <b>OS</b> coordinates multitasking — scheduling the CPU, isolating memory, and managing devices — so multiple programs can share one machine safely. Without these controls multitasking would be chaotic.",
+ src:"Notes · L1 — operating systems & multitasking"},
+
+/* ---------- LESSON 2: EDA, IIoT, ThingWorx ---------- */
+{group:"Practice · L2 — EDA, IIoT & ThingWorx", tag:"practice", chap:"L2",
+ q:"Which plot is most appropriate for examining the relationship between two continuous variables?",
+ opts:["Histogram","Boxplot","Scatter plot","Pie chart"],
+ answer:[2],
+ ex:"A <b>scatter plot</b> places each observation by its two values, making the relationship (correlation, clusters, trend) visible. Adding bubble size or hue can encode a third variable.",
+ src:"Notes · L2 — bivariate visualisation"},
+
+{group:"Practice · L2 — EDA, IIoT & ThingWorx", tag:"practice", chap:"L2", multi:true,
+ q:"Which steps are part of EDA data cleaning (not transformation)? (select all)",
+ opts:[
+  "Handling outliers",
+  "Checking data consistency",
+  "Dealing with missing/incomplete data",
+  "Normalising data into a fixed numeric range"],
+ answer:[0,1,2],
+ ex:"Cleaning covers <b>outliers, consistency checks, and missing/incomplete data</b>. <b>Normalisation</b> belongs to data <i>transformation</i>, a classic trap stated literally in the slides.",
+ src:"Notes · L2 — cleaning vs transformation"},
+
+{group:"Practice · L2 — EDA, IIoT & ThingWorx", tag:"practice", chap:"L2", multi:true,
+ q:"Why would an organisation adopt IIoT? (select all)",
+ opts:[
+  "Higher product quality",
+  "Cost savings through efficiency",
+  "Higher productivity of processes",
+  "Greater customer satisfaction"],
+ answer:[0,1,2,3],
+ ex:"The pitch for IIoT is <b>quality, savings, productivity and satisfaction</b> — better end products, efficiency-driven savings, more productive processes, and happier customers.",
+ src:"Notes · L2 — IIoT value"},
+
+{group:"Practice · L2 — EDA, IIoT & ThingWorx", tag:"practice", chap:"L2",
+ q:"In ThingWorx, what is the role of a Thing Shape?",
+ opts:[
+  "It stores the live runtime value of a sensor",
+  "It defines reusable properties/behaviour that can be shared across multiple Things",
+  "It is the unique entity name of one Thing",
+  "It is the cloud billing record"],
+ answer:[1],
+ ex:"A <b>Thing Shape</b> packages properties and functionality so they can be <b>reused/shared across many Things</b> — composition of common characteristics, rather than holding a single Thing's live value.",
+ src:"Notes · L2 — ThingWorx Thing Shape"},
+
+{group:"Practice · L2 — EDA, IIoT & ThingWorx", tag:"practice", chap:"L2",
+ q:"A Thing Template is best described as:",
+ opts:[
+  "A blueprint/factory that defines characteristics for the Things created from it (except the entity name)",
+  "The live current value of a property",
+  "A network protocol",
+  "A type of encryption key"],
+ answer:[0],
+ ex:"A <b>Thing Template</b> is like a factory blueprint — it defines all the characteristics of the Things built from it, except each Thing's own entity name.",
+ src:"Notes · L2 — ThingWorx Thing Template"},
+
+/* ---------- LESSON 3: Data storage ---------- */
+{group:"Practice · L3 — Data storage", tag:"practice", chap:"L3",
+ q:"Which database type is best for highly connected data such as 'which machines share a maintenance team'?",
+ opts:["Relational (SQL)","Key-value store","Graph database","Column-family store"],
+ answer:[2],
+ ex:"A <b>graph database</b> models entities as nodes and relationships as edges, using graph traversal instead of expensive joins — ideal for highly connected, relationship-heavy queries.",
+ src:"Notes · L3 — graph databases"},
+
+{group:"Practice · L3 — Data storage", tag:"practice", chap:"L3",
+ q:"You need fast, simple lookups of the latest status of each machine by ID. Which store fits best?",
+ opts:["Graph database","Key-value store","Relational database with many joins","Data warehouse"],
+ answer:[1],
+ ex:"A <b>key-value store</b> (e.g. <code>GET \"machine:101\"</code>) is optimised for simple, fast lookups and caching of the latest value — exactly this use case.",
+ src:"Notes · L3 — key-value"},
+
+{group:"Practice · L3 — Data storage", tag:"practice", chap:"L3",
+ q:"Which is a defining trait of a relational (SQL) database?",
+ opts:[
+  "A flexible, schema-less document model",
+  "A fixed predefined schema with tables, columns and enforced relationships",
+  "Storage only of images and audio",
+  "It cannot use JOINs"],
+ answer:[1],
+ ex:"Relational databases require a <b>fixed schema</b> — tables with defined columns and relationships — and are optimised for transactional, structured data like inventory and maintenance logs.",
+ src:"Notes · L3 — SQL relational"},
+
+{group:"Practice · L3 — Data storage", tag:"practice", chap:"L3",
+ q:"Big Data is best characterised as:",
+ opts:[
+  "Only perfectly structured tables",
+  "Large-scale, high-volume, fast-growing datasets that can be structured, semi-structured or unstructured",
+  "Any spreadsheet over 1000 rows",
+  "Data that must always be encrypted"],
+ answer:[1],
+ ex:"<b>Big Data</b> = large, complex, high-volume and fast-growing data spanning structured, semi-structured and unstructured forms, used to drive better decisions.",
+ src:"Notes · L3 — Big Data"},
+
+{group:"Practice · L3 — Data storage", tag:"practice", chap:"L3",
+ q:"Which pairing is correct?",
+ opts:[
+  "OLTP → multi-dimensional analytical reporting; OLAP → real-time sales transactions",
+  "OLTP → many short real-time transactions; OLAP → complex multi-dimensional analysis",
+  "Both OLTP and OLAP are only for archiving",
+  "OLAP → inserts/updates/deletes; OLTP → forecasting"],
+ answer:[1],
+ ex:"<b>OLTP</b> handles short real-time transactions (day-to-day operations); <b>OLAP</b> does complex multi-dimensional analysis for BI and forecasting. The other options swap their roles.",
+ src:"Notes · L3 — OLTP vs OLAP"},
+
+/* ---------- LESSON 4: Cloud, virtualization, protocols ---------- */
+{group:"Practice · L4 — Cloud & virtualization", tag:"practice", chap:"L4",
+ q:"Microsoft 365 and Dropbox are textbook examples of which cloud model?",
+ opts:["IaaS","PaaS","SaaS","On-premise"],
+ answer:[2],
+ ex:"<b>SaaS</b> delivers finished applications to end users over the cloud — Office apps, file sharing — with nothing to manage underneath.",
+ src:"Notes · L4 — SaaS examples"},
+
+{group:"Practice · L4 — Cloud & virtualization", tag:"practice", chap:"L4",
+ q:"AWS EC2 and Google Compute Engine (on-demand virtual machines, storage, networking) are examples of:",
+ opts:["SaaS","PaaS","IaaS","DaaS"],
+ answer:[2],
+ ex:"Raw <b>VMs, storage and networking on demand</b> = <b>IaaS</b> — you manage the OS and up; the provider runs the physical infrastructure.",
+ src:"Notes · L4 — IaaS examples"},
+
+{group:"Practice · L4 — Cloud & virtualization", tag:"practice", chap:"L4",
+ q:"What is a commonly cited risk of relying on a single cloud provider?",
+ opts:["Guaranteed lower performance","Vendor lock-in","Automatic loss of all data","Inability to ever scale"],
+ answer:[1],
+ ex:"Depending on one provider creates <b>vendor lock-in</b>; a hybrid or multi-cloud strategy with good interoperability is the usual mitigation.",
+ src:"Notes · L4 — cloud risks"},
+
+{group:"Practice · L4 — Cloud & virtualization", tag:"practice", chap:"L4", multi:true,
+ q:"How do containers differ from virtual machines? (select all true)",
+ opts:[
+  "Containers share the host OS kernel; VMs each run a full OS",
+  "Containers are more lightweight, with less overhead than VMs",
+  "VMs each bundle their own OS via a hypervisor",
+  "Containers always provide stronger isolation than VMs"],
+ answer:[0,1,2],
+ ex:"<b>Containers</b> share the host OS kernel, package just code + dependencies, and are <b>lightweight</b>. <b>VMs</b> each carry a full OS through a hypervisor, giving stronger isolation but more overhead — so the last statement is false.",
+ src:"Notes · L4 — containers vs VMs"},
+
+{group:"Practice · L4 — Cloud & virtualization", tag:"practice", chap:"L4",
+ q:"What does Kubernetes do?",
+ opts:[
+  "Compiles container source code",
+  "Orchestrates containers across machines — scaling, restarting failed ones, balancing traffic",
+  "Replaces the need for any operating system",
+  "Encrypts all network traffic by default"],
+ answer:[1],
+ ex:"<b>Kubernetes</b> runs on top of a container runtime (Docker) and <b>orchestrates</b> containers across many machines: scaling up/down on demand, restarting/replacing failures, and load-balancing — \"the port that organises thousands of containers.\"",
+ src:"Notes · L4 — Kubernetes"},
+
+{group:"Practice · L4 — Cloud & virtualization", tag:"practice", chap:"L4",
+ q:"Type 1 vs Type 2 hypervisor — which is correct?",
+ opts:[
+  "Type 1 runs on a host OS; Type 2 runs on bare metal",
+  "Type 1 runs directly on hardware (bare-metal, enterprise); Type 2 runs on top of a host OS (dev/test)",
+  "Both run inside a web browser",
+  "Type 2 always outperforms Type 1"],
+ answer:[1],
+ ex:"<b>Type 1</b> (ESXi, Hyper-V, Xen) is <b>bare-metal</b> — direct hardware access, high performance and isolation for production/enterprise. <b>Type 2</b> (VirtualBox, VMware Workstation) sits on a host OS, easier but slower — for dev, test and education.",
+ src:"Notes · L4 — hypervisor types"},
+
+{group:"Practice · L4 — Cloud & virtualization", tag:"practice", chap:"L4",
+ q:"What does a communication protocol define?",
+ opts:[
+  "Only the colour of the cable",
+  "The agreed rules: message format, sequence, timing and error handling",
+  "The physical weight of a device",
+  "The brand of the processor"],
+ answer:[1],
+ ex:"A <b>protocol</b> is the set of agreed rules — format, order, timing, error handling — that lets systems exchange data meaningfully (e.g. HTTP between client and server).",
+ src:"Notes · L4 — protocols"},
+
+/* ---------- SECURITY & CRYPTOGRAPHY ---------- */
+{group:"Practice · Security & cryptography", tag:"practice", chap:"SEC",
+ q:"Which property does a hash function provide that a symmetric cipher like AES does NOT?",
+ opts:[
+  "Reversibility with a shared key",
+  "One-way (non-invertible) transformation",
+  "Confidentiality of the plaintext",
+  "Faster key exchange"],
+ answer:[1],
+ ex:"A hash is deliberately <b>one-way</b> — you cannot recover the input. A symmetric cipher is reversible (decrypt with the key) and exists to provide confidentiality, the opposite goal.",
+ src:"Notes · Hashing vs encryption"},
+
+{group:"Practice · Security & cryptography", tag:"practice", chap:"SEC", multi:true,
+ q:"Which of the following belong to the CIA triad? (select all)",
+ opts:["Confidentiality","Integrity","Authentication","Availability"],
+ answer:[0,1,3],
+ ex:"The triad is <b>Confidentiality, Integrity, Availability</b>. Authentication is an important security service but is not one of the three CIA pillars.",
+ src:"Notes · Security — CIA triad"},
+
+{group:"Practice · Security & cryptography", tag:"practice", chap:"SEC",
+ q:"What distinguishes a MAC from a plain hash of a message?",
+ opts:[
+  "A MAC uses a secret key shared between sender and receiver; a plain hash uses none",
+  "A MAC is reversible; a hash is not",
+  "A MAC compresses the message; a hash expands it",
+  "There is no difference"],
+ answer:[0],
+ ex:"A <b>MAC</b> combines the message with a <b>secret key</b> known to both parties, giving integrity <i>and</i> authenticity. A bare hash has no key, so anyone could recompute it — it only protects integrity against accidental change.",
+ src:"Notes · MAC / HMAC"},
+
+{group:"Practice · Security & cryptography", tag:"practice", chap:"SEC",
+ q:"Why is ECB mode considered insecure for many real messages despite being parallelisable?",
+ opts:[
+  "It is too slow to use in practice",
+  "Identical plaintext blocks always produce identical ciphertext blocks, leaking patterns",
+  "It requires a key longer than the message",
+  "It cannot be implemented in hardware"],
+ answer:[1],
+ ex:"Because each block is encrypted independently, <b>equal plaintext blocks yield equal ciphertext</b>, so structure in the data (the classic 'ECB penguin') shows through. Chaining modes like CBC avoid this at the cost of parallelism.",
+ src:"Notes · Block cipher modes"},
+
+{group:"Practice · Security & cryptography", tag:"practice", chap:"SEC",
+ q:"In asymmetric cryptography (e.g. RSA), how is a digital signature produced and verified?",
+ opts:[
+  "Sign with the public key, verify with the private key",
+  "Sign with the private key, verify with the public key",
+  "Sign and verify both use the same secret key",
+  "No keys are involved"],
+ answer:[1],
+ ex:"You <b>sign with your private key</b> and others <b>verify with your public key</b> — only the holder of the private key could have produced the signature, which is what proves authenticity. (Encryption for confidentiality works the other way: encrypt with the recipient's public key.)",
+ src:"Notes · Security — asymmetric keys & signatures"},
+
+{group:"Practice · Security & cryptography", tag:"practice", chap:"SEC",
+ q:"A fair coin is flipped once. How many bits of entropy does the outcome carry?",
+ opts:["0 bits","0.5 bits","1 bit","2 bits"],
+ answer:[2],
+ ex:"Entropy = −(½·log₂½ + ½·log₂½) = ½·1 + ½·1 = <b>1 bit</b>. A single yes/no question (heads?) resolves it.",
+ src:"Notes · Entropy"},
+
+{group:"Practice · Security & cryptography", tag:"practice", chap:"SEC",
+ q:"What is the purpose of adding a timestamp or nonce to a message?",
+ opts:[
+  "To compress it",
+  "To defend against replay attacks by making each message unique/time-bound",
+  "To encrypt it",
+  "To translate it"],
+ answer:[1],
+ ex:"A <b>timestamp/nonce</b> makes each message fresh and unique, so a captured message replayed later is recognised as stale — the standard defence against <b>replay attacks</b>.",
+ src:"Notes · Replay attacks & countermeasures"},
+
+/* ---------- IP & LAW ---------- */
+{group:"Practice · IP & Law", tag:"practice", chap:"LAW",
+ q:"Copyright generally protects which of the following?",
+ opts:[
+  "An abstract idea on its own",
+  "A creative work expressed in some concrete form",
+  "A programming language",
+  "A pure data format"],
+ answer:[1],
+ ex:"Copyright protects <b>expression</b> — a creative work fixed in some form — not raw ideas, languages, or formats. For software this covers source code, object code and preparatory material.",
+ src:"Notes · IP — copyright"},
+
+{group:"Practice · IP & Law", tag:"practice", chap:"LAW", multi:true,
+ q:"What is included under computer-program copyright protection? (select all)",
+ opts:["Source code","Object code","Preparatory design material","The abstract algorithm idea itself"],
+ answer:[0,1,2],
+ ex:"Copyright on a program covers its <b>source code, object code and preparatory material</b> — the concrete expression. The bare <b>idea/algorithm</b> is not protected by copyright (it might be patentable only if it has technical character).",
+ src:"Notes · IP — software copyright"},
+
+{group:"Practice · IP & Law", tag:"practice", chap:"LAW",
+ q:"Under GDPR, who determines the purposes and means of processing personal data?",
+ opts:["The processor","The controller","The data subject","The supervisory authority"],
+ answer:[1],
+ ex:"The <b>controller</b> decides the <i>why</i> and <i>how</i> of processing and bears ultimate responsibility; the processor merely acts on the controller's instructions.",
+ src:"Notes · GDPR — roles"},
+
+{group:"Practice · IP & Law", tag:"practice", chap:"LAW",
+ q:"Pseudonymised personal data under GDPR is:",
+ opts:[
+  "Completely outside GDPR, like anonymous data",
+  "Still personal data, so GDPR continues to apply",
+  "Never allowed to be processed",
+  "Automatically deleted after one year"],
+ answer:[1],
+ ex:"<b>Pseudonymised</b> data can still be linked back to a person, so it remains <b>personal data and GDPR applies</b>. Only truly <i>anonymous</i> data (no re-identification possible) falls outside GDPR.",
+ src:"Notes · GDPR — pseudonymisation"},
+
+];
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const main = document.getElementById('main');
+const state = {}; // id -> {picked:Set, revealed:bool, group}
+let filter = 'all';
+let chap = 'all';
+function pass(Q){ return (filter==='all'||Q.tag===filter) && (chap==='all'||Q.chap===chap); }
+
+function letter(i){return String.fromCharCode(65+i);}
+
+function build(){
+  main.innerHTML='';
+  let visible=0, lastGroup=null, gEl=null, qCounter=0;
+  QUESTIONS.forEach((Q,idx)=>{
+    if(!pass(Q)) return;
+    visible++;
+    if(Q.group!==lastGroup){
+      lastGroup=Q.group;
+      const gh=document.createElement('div');gh.className='group-head';
+      const cnt=QUESTIONS.filter(x=>x.group===Q.group && pass(x)).length;
+      gh.innerHTML=`<h2>${Q.group}</h2><span class="count">${cnt} question${cnt>1?'s':''}</span>`;
+      main.appendChild(gh);
+    }
+    qCounter++;
+    main.appendChild(renderQ(Q,idx,qCounter));
+  });
+  document.getElementById('none').style.display = visible? 'none':'block';
+  updateScore();
+}
+
+function renderQ(Q,idx,n){
+  if(!state[idx]) state[idx]={picked:new Set(),revealed:false};
+  const st=state[idx];
+  const isMulti = Q.answer.length>1;
+  const wrap=document.createElement('article');
+  wrap.className='q';
+  wrap.id='q'+idx;
+
+  const tags=[`<span class="tag ${Q.tag}">${Q.tag==='exam'?'Past exam':'Practice'}</span>`];
+  if(isMulti) tags.push('<span class="tag multi">Select all</span>');
+
+  wrap.innerHTML=`
+    <div class="q-top">
+      <span class="q-num">Q${n}</span>
+      <div class="tags">${tags.join('')}</div>
+    </div>
+    <p class="q-text">${Q.q}</p>
+    ${isMulti?'<p class="hint">More than one answer is correct.</p>':''}
+  `;
+
+  const ul=document.createElement('ul');ul.className='opts';
+  Q.opts.forEach((opt,i)=>{
+    const li=document.createElement('li');li.className='opt';li.dataset.i=i;
+    li.innerHTML=`<span class="key">${letter(i)}</span><span class="txt">${opt}</span>`;
+    li.addEventListener('click',()=>{
+      if(st.revealed) return;
+      if(isMulti){ st.picked.has(i)?st.picked.delete(i):st.picked.add(i); }
+      else { st.picked.clear(); st.picked.add(i); }
+      syncSel(ul,st);
+      checkBtn.disabled = st.picked.size===0;
+    });
+    ul.appendChild(li);
+  });
+  wrap.appendChild(ul);
+
+  const actions=document.createElement('div');actions.className='q-actions';
+  const checkBtn=document.createElement('button');checkBtn.className='btn';checkBtn.textContent='Check answer';
+  checkBtn.disabled=true;
+  const showBtn=document.createElement('button');showBtn.className='btn sec';showBtn.textContent='Just show me';
+  actions.appendChild(checkBtn);actions.appendChild(showBtn);
+  wrap.appendChild(actions);
+
+  const ex=document.createElement('div');ex.className='explain';
+  ex.innerHTML=`<b>Answer ${Q.answer.map(letter).join(', ')}.</b> ${Q.ex}<span class="src">↳ ${Q.src}</span>`;
+  wrap.appendChild(ex);
+
+  function reveal(){
+    st.revealed=true;
+    wrap.classList.add('revealed');
+    ul.querySelectorAll('.opt').forEach(li=>{
+      const i=+li.dataset.i;
+      const correct=Q.answer.includes(i);
+      const picked=st.picked.has(i);
+      if(correct){li.classList.add('correct');li.insertAdjacentHTML('beforeend','<span class="mark ok">✓</span>');}
+      else if(picked){li.classList.add('wrongpick');li.insertAdjacentHTML('beforeend','<span class="mark no">✗</span>');}
+    });
+    ex.classList.add('show');
+    checkBtn.disabled=true;showBtn.disabled=true;
+    // correctness for score
+    const pick=[...st.picked].sort().join(',');
+    const sol=[...Q.answer].sort().join(',');
+    st.correct = (pick===sol);
+    if(st.picked.size){ wrap.classList.add(st.correct?'answered-right':'answered-wrong'); }
+    updateScore();
+  }
+  checkBtn.addEventListener('click',reveal);
+  showBtn.addEventListener('click',()=>{ st.picked.clear(); reveal(); });
+
+  // restore state if rebuilding under filter
+  if(st.revealed){ /* re-reveal visual */ syncSel(ul,st); reveal(); }
+  else if(st.picked.size){ syncSel(ul,st); checkBtn.disabled=false; }
+
+  return wrap;
+}
+
+function syncSel(ul,st){
+  ul.querySelectorAll('.opt').forEach(li=>{
+    li.classList.toggle('sel', st.picked.has(+li.dataset.i));
+  });
+}
+
+function updateScore(){
+  let answered=0, right=0;
+  Object.values(state).forEach(s=>{ if(s.revealed && s.correct!==undefined && s._counted!==false){ if(s.picked.size||s.correct!==undefined){} } });
+  // count only revealed with a pick
+  let den=0,num=0;
+  QUESTIONS.forEach((Q,idx)=>{
+    const s=state[idx];
+    if(s&&s.revealed&&s.picked.size){ den++; if(s.correct) num++; }
+  });
+  document.getElementById('score-num').textContent=num;
+  document.getElementById('score-den').textContent=den;
+}
+
+/* ---------- filters ---------- */
+document.getElementById('filters').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  filter=b.dataset.filter;
+  document.querySelectorAll('#filters .chip').forEach(c=>c.setAttribute('aria-pressed', c===b));
+  build();
+  window.scrollTo({top:document.querySelector('header').offsetHeight});
+});
+
+document.getElementById('chapters').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  chap=b.dataset.chap;
+  document.querySelectorAll('#chapters .chip').forEach(c=>c.setAttribute('aria-pressed', c===b));
+  build();
+  window.scrollTo({top:document.querySelector('header').offsetHeight});
+});
+
+document.getElementById('reveal-all').addEventListener('click',()=>{
+  QUESTIONS.forEach((Q,idx)=>{
+    if(!pass(Q)) return;
+    if(!state[idx]) state[idx]={picked:new Set(),revealed:false};
+    if(!state[idx].revealed){ state[idx].picked.clear(); state[idx].forceReveal=true; }
+  });
+  build();
+  // trigger reveal on freshly built
+  QUESTIONS.forEach((Q,idx)=>{
+    if(state[idx]&&state[idx].forceReveal&&!state[idx].revealed){
+      const el=document.getElementById('q'+idx);
+      if(el){ const showBtn=el.querySelector('.btn.sec'); showBtn&&showBtn.click(); }
+      state[idx].forceReveal=false;
+    }
+  });
+});
+
+document.getElementById('reset').addEventListener('click',()=>{
+  for(const k in state) delete state[k];
+  build();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+build();
+</script>
+</body>
+</html>
